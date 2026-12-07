@@ -301,53 +301,6 @@ function Practice({ id: drillId, drill, setup, paused, results, record, next, ch
                       : 'Xoay ngay để tập tự do hoặc nhấn Bắt đầu để tính giờ.'}
             </p>
           </div>
-          <div className="actions">
-            <Stopwatch clock={clock} />
-            {finished ? (
-              <button className="primary" onClick={next}>
-                {full ? 'Trộn lượt mới' : 'Bài tiếp theo'}
-              </button>
-            ) : (
-              <button className="primary" disabled={!!active} onClick={toggleTimer} title="Phím cách">
-                {running ? <Pause /> : <Play />}
-                {running ? 'Tạm dừng' : clock.elapsed > 0 ? 'Tiếp tục' : 'Bắt đầu'}
-              </button>
-            )}
-          </div>
-        </div>
-        <div className="practice-controls">
-          <div className="seg">
-            {['Thuận', 'Nghịch', '180°'].map((name, i) => (
-              <button
-                key={name}
-                aria-pressed={suffix === ['', "'", '2'][i]}
-                onClick={() => direction(['', "'", '2'][i])}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <div className="actions">
-            {[...faces].map((m) => (
-              <button key={m} disabled={finished} onClick={() => rotate(m + suffix)}>
-                {m + suffix}
-              </button>
-            ))}
-            <button
-              aria-label="Hoàn tác"
-              title="Hoàn tác"
-              disabled={!!active || finished || !past.length}
-              onClick={() => rotate(inverse(past[past.length - 1]), true)}
-            >
-              <Undo2 />
-            </button>
-          </div>
-          {!finished && (
-            <button disabled={!!active || hint} onClick={() => reveal(true)}>
-              <Lightbulb />
-              Gợi ý
-            </button>
-          )}
         </div>
         {past.length > 0 && (
           <div className="timeline">
@@ -363,6 +316,58 @@ function Practice({ id: drillId, drill, setup, paused, results, record, next, ch
           </p>
         )}
       </section>
+      <div className="card practice-controls" aria-label="Điều khiển luyện tập" role="group">
+        <div className="seg">
+          {['Thuận', 'Nghịch', '180°'].map((name, i) => (
+            <button
+              key={name}
+              aria-pressed={suffix === ['', "'", '2'][i]}
+              onClick={() => direction(['', "'", '2'][i])}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <div className="actions">
+          {[...faces].map((m) => (
+            <button key={m} disabled={finished} onClick={() => rotate(m + suffix)}>
+              {m + suffix}
+            </button>
+          ))}
+          <button
+            aria-label="Hoàn tác"
+            title="Hoàn tác"
+            disabled={!!active || finished || !past.length}
+            onClick={() => rotate(inverse(past[past.length - 1]), true)}
+          >
+            <Undo2 />
+          </button>
+        </div>
+        {!finished && (
+          <button
+            className="hint-button"
+            title="Gợi ý"
+            disabled={!!active || hint}
+            onClick={() => reveal(true)}
+          >
+            <Lightbulb />
+            Gợi ý
+          </button>
+        )}
+        <div className="actions timer-actions">
+          <Stopwatch clock={clock} />
+          {finished ? (
+            <button className="primary" onClick={next}>
+              {full ? 'Trộn lượt mới' : 'Bài tiếp theo'}
+            </button>
+          ) : (
+            <button className="primary" disabled={!!active} onClick={toggleTimer} title="Phím cách">
+              {running ? <Pause /> : <Play />}
+              {running ? 'Tạm dừng' : clock.elapsed > 0 ? 'Tiếp tục' : 'Bắt đầu'}
+            </button>
+          )}
+        </div>
+      </div>
       <div className="visuals">
         <article className="card view">
           <div className="bar row">
