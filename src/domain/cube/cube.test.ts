@@ -15,7 +15,7 @@ import {
   turn,
   arcDistance,
 } from './cube'
-import { cubeConfig } from './config'
+import { cubeConfig } from '@/config'
 
 test('default orientation matches cubeConfig.defaultOrientation', () => {
   expect(defaultState).toBe(new Cube().move(cubeConfig.defaultOrientation).asString())

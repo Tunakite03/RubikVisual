@@ -3,11 +3,11 @@ export type Face = 'U' | 'R' | 'F' | 'D' | 'L' | 'B'
 export const cubeConfig = {
   /**
    * Hướng đặt mặc định của cả khối so với trạng thái gốc (U=Trắng, R=Đỏ, F=Xanh lá, D=Vàng, L=Cam, B=Xanh dương).
-   * - "x'" : U=Xanh dương, R=Đỏ, F=Trắng (ở giữa sơ đồ), D=Xanh lá, L=Cam, B=Vàng
-   * - "x2" : U=Vàng, R=Đỏ, F=Xanh dương, D=Trắng, L=Cam, B=Xanh lá
+   * - "x2" : U=Vàng, R=Đỏ, F=Xanh dương (ở giữa sơ đồ), D=Trắng, L=Cam, B=Xanh lá
+   * - "x'" : U=Xanh dương, R=Đỏ, F=Trắng, D=Xanh lá, L=Cam, B=Vàng
    * - ""   : U=Trắng, R=Đỏ, F=Xanh lá, D=Vàng, L=Cam, B=Xanh dương
    */
-  defaultOrientation: "x'",
+  defaultOrientation: 'x2',
 
   /** Mã màu 6 mặt theo ký hiệu sticker gốc (U/R/F/D/L/B). */
   colors: {
@@ -66,6 +66,8 @@ export const playbackConfig = {
   playerTurnMs: 340,
   playerStepDelayMs: 950,
   trainingTurnMs: 160,
+  guideTurnMs: 200,
+  guideStepDelayMs: 45,
 } as const
 
 export const algorithmPresets = [

@@ -1,4 +1,4 @@
-import { cubeConfig, type Face } from './config'
+import { cubeConfig, type Face } from '@/config'
 
 type Vec = [number, number, number]
 type Axis = 0 | 1 | 2
@@ -158,4 +158,13 @@ export function analyze(state: string) {
     if (path.length > 1) cycles.push('(' + path.join(' → ') + ')')
   })
   return { rows, cycles, correct: rows.filter((r) => r.correct).length }
+}
+
+export function generateScramble(length: number, random = Math.random): string[] {
+  const moves: string[] = []
+  while (moves.length < length) {
+    const face = faces[Math.floor(random() * 6)]
+    if (moves.at(-1)?.[0] !== face) moves.push(face + ['', "'", '2'][Math.floor(random() * 3)])
+  }
+  return moves
 }

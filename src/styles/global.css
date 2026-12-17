@@ -1032,6 +1032,27 @@ kbd {
   grid-template-rows: repeat(3, minmax(0, 1fr));
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+.guide-formula {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.guide-formula form {
+  display: flex;
+  width: 100%;
+}
+.guide-formula input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+.guide-presets {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
 .guide-actions button,
 .player-controls button {
   padding: 0 12px;

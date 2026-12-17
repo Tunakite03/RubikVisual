@@ -1,4 +1,4 @@
-import { defaultFaceColorName } from './cube'
+import { defaultFaceColorName } from '@/domain/cube'
 
 const twist = "R' D' R D"
 const twistTwice = `${twist} ${twist}`

@@ -1,5 +1,5 @@
 import Cube from 'cubejs'
-import { cubeConfig } from './config'
+import { cubeConfig } from '@/config'
 
 const faces = 'URFDLB'
 const centersOf = (state: string) => [4, 13, 22, 31, 40, 49].map((i) => state[i]).join('')

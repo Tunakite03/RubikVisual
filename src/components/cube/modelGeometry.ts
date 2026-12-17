@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { slots } from './cube'
+import { slots } from '@/domain/cube'
 
 export function makeCube() {
   const scene = new THREE.Scene()

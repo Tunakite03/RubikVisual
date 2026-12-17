@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
-import { colorNames, colors, dots, faces, pieces, rings, slots, solved, turn, destination, arcDistance } from './cube'
-import { cubeConfig } from './config'
+import { colorNames, colors, dots, faces, pieces, rings, slots, solved, turn, destination, arcDistance } from '@/domain/cube'
+import { cubeConfig } from '@/config'
 export const axes = cubeConfig.axisColors
 type Props = { state: string; selected: number | null; onSelect: (i: number) => void }
 function description(state: string, i: number) {

@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest'
 import Cube from 'cubejs'
 import { readTraining, trainingUrl, randomSelection } from './trainingUrl'
-import { apply, defaultState, inverse, parse } from './cube'
-import { cubeConfig } from './config'
+import { apply, defaultState, inverse, parse } from '@/domain/cube'
+import { cubeConfig } from '@/config'
 import { randomDrill, drills, meetsGoal } from './training'
 
 test('all CFOP setups preserve earlier stages and finish with the example moves', () => {

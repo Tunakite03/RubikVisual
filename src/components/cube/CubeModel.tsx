@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import * as THREE from 'three'
-import { colors, turn } from './cube'
-import { cubeConfig } from './config'
+import { colors, turn } from '@/domain/cube'
+import { cubeConfig } from '@/config'
 import { makeCube, paintFallback } from './modelGeometry'
 
 type Props = {

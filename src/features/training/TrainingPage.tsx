@@ -28,65 +28,24 @@ import {
   ArrowRight,
   SlidersHorizontal,
 } from 'lucide-react'
-import { apply, colors, defaultState, destination, faces, inverse, names, pieces, solved } from './cube'
-import { playbackConfig, storageKeys } from './config'
+import { apply, colors, defaultState, destination, faces, inverse, names, pieces, solved } from '@/domain/cube'
+import { playbackConfig, storageKeys } from '@/config'
 import { drills, goals, meetsGoal, type Drill } from './training'
 import { readTraining, randomSelection, trainingUrl } from './trainingUrl'
-import Model from './Model'
-import { Diagram, Net, axes } from './Diagrams'
+import { CubeModel as Model, Diagram, Net, axes } from '@/components/cube'
+import {
+  calcAo5,
+  elapsedAt,
+  formatSeconds as seconds,
+  loadAutoTimer,
+  loadResults,
+  type Clock,
+  type TrainingResult as Result,
+} from './storage'
+import { Stopwatch } from './Stopwatch'
 import './training.css'
 
-const seconds = (ms: number) => (ms / 1000).toFixed(2) + ' s'
-type Result = { drill: string; time: number | null; moves: number; assisted: boolean; partial: boolean }
-type Clock = { started: number | null; elapsed: number; partial: boolean }
 type ViewMode = 'both' | '3d' | 'diagram'
-
-function loadResults(): Result[] {
-  try {
-    const raw = localStorage.getItem(storageKeys.trainingResults)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed.slice(0, storageKeys.maxTrainingResults) : []
-  } catch {
-    return []
-  }
-}
-
-function loadAutoTimer(): boolean {
-  try {
-    const raw = localStorage.getItem(storageKeys.trainingAutoTimer)
-    return raw === null ? true : raw === '1'
-  } catch {
-    return true
-  }
-}
-
-function elapsedAt(clock: Clock, now: number) {
-  return clock.elapsed + (clock.started === null ? 0 : Math.max(0, now - clock.started))
-}
-
-function calcAo5(times: number[]): number | null {
-  if (times.length < 5) return null
-  const recent = [...times.slice(0, 5)].sort((a, b) => a - b)
-  const trimmed = recent.slice(1, 4)
-  return trimmed.reduce((sum, t) => sum + t, 0) / trimmed.length
-}
-
-function Stopwatch({ clock, finished }: { clock: Clock; finished: boolean }) {
-  const [now, setNow] = useState(() => performance.now())
-  useEffect(() => {
-    if (clock.started === null) return
-    const id = setInterval(() => setNow(performance.now()), 50)
-    return () => clearInterval(id)
-  }, [clock.started])
-  const running = clock.started !== null
-  return (
-    <strong className={'clock' + (running ? ' is-running' : '') + (finished ? ' is-done' : '')}>
-      <Timer />
-      {seconds(elapsedAt(clock, now))}
-    </strong>
-  )
-}
 
 export default function Training({
   paused,

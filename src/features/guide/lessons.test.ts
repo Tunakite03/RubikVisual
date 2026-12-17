@@ -1,7 +1,7 @@
 import Cube from 'cubejs'
 import { describe, expect, it } from 'vitest'
 import { lessons } from './lessons'
-import { cubeConfig } from './config'
+import { cubeConfig } from '@/config'
 
 const solved = new Cube().move(cubeConfig.defaultOrientation).asString()
 const sides = [9, 18, 36, 45]

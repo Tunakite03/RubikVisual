@@ -1,5 +1,5 @@
 import { cases, type CaseStage } from './cfop'
-import { cubeConfig } from './config'
+import { cubeConfig } from '@/config'
 import {
   apply,
   defaultFaceColor,
@@ -9,7 +9,7 @@ import {
   parse,
   pieces,
   solved,
-} from './cube'
+} from '@/domain/cube'
 
 const topColor = defaultFaceColorName('U')
 const bottomColor = defaultFaceColorName('D')

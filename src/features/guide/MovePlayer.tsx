@@ -1,9 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Box,
-  Orbit,
-  Info,
-  Focus,
   Play,
   Pause,
   RotateCcw,
@@ -11,133 +7,15 @@ import {
   ChevronRight,
   Timer,
 } from "lucide-react";
-import { apply, colorNames, faceColorName, inverse, names } from "./cube";
-import { playbackConfig, type Face } from "./config";
-import Model from "./Model";
-import { Diagram, axes } from "./Diagrams";
+import { apply, colorNames, faceColorName, inverse, names } from "@/domain/cube";
+import { playbackConfig, type Face } from "@/config";
+import { CubePanel } from "@/components/cube";
 
 const speeds = playbackConfig.speeds;
 
 export { colorNames };
 function center(state: string, face: Face) {
   return faceColorName(state, face);
-}
-
-export function CubePanel({
-  state,
-  move = null,
-  duration = 0,
-  onPaint,
-  diagram: controlledDiagram,
-  onDiagramChange,
-  onOpenDiagramInfo,
-}: {
-  state: string;
-  move?: string | null;
-  duration?: number;
-  onPaint?: (i: number) => void;
-  diagram?: boolean;
-  onDiagramChange?: (next: boolean) => void;
-  onOpenDiagramInfo?: () => void;
-}) {
-  const [camera, reset] = useState(0);
-  const [internalDiagram, setInternalDiagram] = useState(false);
-  const diagram = controlledDiagram ?? internalDiagram;
-  const setDiagram = onDiagramChange ?? setInternalDiagram;
-  return (
-    <article className="card view guide-model">
-      <div className="bar row">
-        <h2>
-          {diagram ? <Orbit /> : <Box />}
-          {diagram
-            ? "Sơ đồ 9 vòng"
-            : onPaint
-              ? "Tô màu trên khối"
-              : "Mô hình 3D"}
-          {diagram && onOpenDiagramInfo && (
-            <button
-              className="icon"
-              title="Cách đọc sơ đồ"
-              aria-label="Cách đọc sơ đồ"
-              onClick={onOpenDiagramInfo}
-            >
-              <Info />
-            </button>
-          )}
-        </h2>
-        <div className="actions">
-          {!diagram && (
-            <button
-              className="icon"
-              title="Đặt lại góc nhìn"
-              aria-label="Đặt lại góc nhìn"
-              onClick={() => reset((c) => c + 1)}
-            >
-              <Focus />
-            </button>
-          )}
-          <div className="seg bar-seg" role="group" aria-label="Chế độ hiển thị">
-            <button
-              aria-pressed={!diagram}
-              title="Xem mô hình 3D"
-              onClick={() => setDiagram(false)}
-            >
-              <Box />
-              3D
-            </button>
-            <button
-              aria-pressed={diagram}
-              title="Xem sơ đồ 9 vòng"
-              onClick={() => setDiagram(true)}
-            >
-              <Orbit />
-              Sơ đồ
-            </button>
-          </div>
-        </div>
-      </div>
-      <div className="stage">
-        {diagram ? (
-          <Diagram
-            state={state}
-            selected={null}
-            move={move}
-            duration={duration}
-            hover=""
-            disabled
-            onSelect={onPaint ?? (() => {})}
-          />
-        ) : (
-          <Model
-            state={state}
-            selected={null}
-            move={move}
-            duration={duration}
-            onSelect={onPaint ?? (() => {})}
-            resetKey={camera}
-          />
-        )}
-      </div>
-      <div className={"foot" + (diagram && !onPaint ? " legend" : "")}>
-        {diagram ? (
-          onPaint ? (
-            "Nhấn vào chấm màu trên sơ đồ để tô màu"
-          ) : (
-            [0, 1, 2].map((i) => (
-              <span key={i}>
-                <i style={{ background: axes[i] }} />
-                Trục {"XYZ"[i]}
-              </span>
-            ))
-          )
-        ) : onPaint ? (
-          "Kéo để xem các mặt · Nhấn vào ô để tô màu"
-        ) : (
-          "Kéo để xem các mặt · Giữ nguyên theo cầm Rubik thật"
-        )}
-      </div>
-    </article>
-  );
 }
 
 export default function MovePlayer({
