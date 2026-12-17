@@ -29,6 +29,8 @@ import {
   Timer,
   RefreshCw,
   Focus,
+  Copy,
+  Check,
 } from 'lucide-react'
 import '@fontsource-variable/inter'
 import './style.css'
@@ -52,10 +54,30 @@ import ColorGuide from './ColorGuide'
 import Training from './TrainingView'
 import { trainingUrl } from './trainingUrl'
 
+const STORAGE_THEME = 'rubiklab-theme-v1'
 const pages = ['Mô phỏng', 'Hướng dẫn giải', 'Huấn luyện']
 const pageIcons = [Box, BookOpen, Target]
 const speeds = [0.5, 1, 1.5, 2]
 const orientations = ['Thuận', 'Nghịch', '180°']
+const algorithmPresets = [
+  { name: 'Sexy Move', alg: "R U R' U'" },
+  { name: 'Sune', alg: "R U R' U R U2 R'" },
+  { name: 'T-Perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'" },
+  { name: 'Caro', alg: 'M2 E2 S2' },
+  { name: '6 chấm tâm', alg: "U D' R L' F B' U D'" },
+]
+
+function loadTheme(): boolean {
+  try {
+    const saved = localStorage.getItem(STORAGE_THEME)
+    if (saved === 'dark') return true
+    if (saved === 'light') return false
+  } catch {
+    // Ignore storage errors
+  }
+  return typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches
+}
+
 const newSession = (state = defaultState, future: string[] = [], label = '') => ({
   state,
   past: [] as string[],
@@ -122,7 +144,7 @@ function Modal({ title, children, close }: { title: string; children: ReactNode;
 function App() {
   const header = useRef<HTMLElement>(null)
   useEffect(() => {
-    const syncHeader = () => header.current?.classList.toggle('compact', window.scrollY > 24)
+    const syncHeader = () => header.current?.classList.toggle('compact', window.scrollY > 16)
     syncHeader()
     window.addEventListener('scroll', syncHeader, { passive: true })
     return () => window.removeEventListener('scroll', syncHeader)
@@ -149,10 +171,21 @@ function App() {
   const [modal, show] = useState(''),
     [expanded, expand] = useState(''),
     [flat, setFlat] = useState(false)
-  const [dark, theme] = useState(false),
+  const [dark, setDark] = useState<boolean>(loadTheme),
     [camera, resetCamera] = useState(0)
   const [input, setInput] = useState(''),
-    [error, report] = useState('')
+    [error, report] = useState(''),
+    [copiedHistory, setCopiedHistory] = useState(false)
+
+  useEffect(() => {
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+    try {
+      localStorage.setItem(STORAGE_THEME, dark ? 'dark' : 'light')
+    } catch {
+      // Ignore storage errors
+    }
+  }, [dark])
+
   const stats = analyze(state),
     done = stats.correct === 20,
     busy = !!active || playing
@@ -215,7 +248,7 @@ function App() {
     start({
       move: back ? inverse(m) : m,
       back,
-      duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 30 : Math.round(380 / speed),
+      duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 30 : Math.round(360 / speed),
     })
   }
   function rotate(m: string) {
@@ -244,7 +277,7 @@ function App() {
       play(false)
       return
     }
-    const id = setTimeout(() => step(), label === 'Nước xoay' ? 0 : 130 / speed)
+    const id = setTimeout(() => step(), label === 'Nước xoay' ? 0 : 120 / speed)
     return () => clearTimeout(id)
   }, [active, playing, future, speed, update, label])
   function mix() {
@@ -253,6 +286,12 @@ function App() {
   }
   function togglePanel(id: string) {
     expand(expanded ? '' : id)
+  }
+  function copyHistory() {
+    navigator.clipboard?.writeText(past.join(' ')).then(() => {
+      setCopiedHistory(true)
+      setTimeout(() => setCopiedHistory(false), 1600)
+    })
   }
   useEffect(() => {
     function handle(e: KeyboardEvent) {
@@ -282,8 +321,20 @@ function App() {
         step(e.key === 'ArrowLeft')
         return
       }
+      if (e.key === 'Backspace' && past.length) {
+        e.preventDefault()
+        step(true)
+        return
+      }
+      if (simulation && (e.key === '1' || e.key === '2' || e.key === '3')) {
+        setMode(Number(e.key) - 1)
+        return
+      }
       const key = /^[xyz]$/i.test(e.key) ? e.key.toLowerCase() : e.key.toUpperCase()
-      if (simulation && Object.hasOwn(names, key)) run([key + (e.shiftKey ? "'" : '')], 'Nước xoay')
+      if (simulation && Object.hasOwn(names, key)) {
+        const mod = e.shiftKey ? "'" : ['', "'", '2'][mode]
+        run([key + mod], 'Nước xoay')
+      }
     }
     window.addEventListener('keydown', handle)
     return () => window.removeEventListener('keydown', handle)
@@ -462,14 +513,14 @@ function App() {
               <span>Phím tắt</span>
             </button>
             <div className="divider" />
-            <IconButton label={dark ? 'Giao diện sáng' : 'Giao diện tối'} onClick={() => theme(!dark)}>
+            <IconButton label={dark ? 'Giao diện sáng' : 'Giao diện tối'} onClick={() => setDark(!dark)}>
               {dark ? <Sun /> : <Moon />}
             </IconButton>
           </div>
         </div>
       </header>
       {page === 2 ? (
-        <Training paused={!!modal} />
+        <Training paused={!!modal} onOpenDiagramInfo={() => show('Cách đọc sơ đồ')} />
       ) : (
         <main className="wrap">
           <div className="title row guide-title">
@@ -478,7 +529,7 @@ function App() {
               {!learn && (
                 <span className={'status ' + (done ? 'complete' : '')} role="status">
                   {done ? <CheckCircle2 /> : <RefreshCw />}
-                  {done ? 'Đã giải' : 'Chưa giải'}
+                  {done ? 'Đã giải' : `${stats.correct}/20 viên đúng`}
                 </span>
               )}
             </div>
@@ -583,7 +634,7 @@ function App() {
                         {speedControl}
                         <div className="divider" />
                         <IconButton
-                          label="Hoàn tác"
+                          label="Hoàn tác (Backspace)"
                           disabled={busy || !past.length}
                           onClick={() => step(true)}
                         >
@@ -618,9 +669,14 @@ function App() {
                       ))}
                     </div>
                     <div className="row controlbottom">
-                      <div className="seg">
+                      <div className="seg" role="group" aria-label="Chiều xoay">
                         {orientations.map((s, i) => (
-                          <button key={s} aria-pressed={mode === i} onClick={() => setMode(i)}>
+                          <button
+                            key={s}
+                            aria-pressed={mode === i}
+                            title={`Chiều ${s} (phím ${i + 1})`}
+                            onClick={() => setMode(i)}
+                          >
                             {i === 0 ? <RotateCw /> : i === 1 ? <RotateCcw /> : null}
                             {s}
                           </button>
@@ -655,6 +711,20 @@ function App() {
                         </button>
                       </form>
                     </div>
+                    <div className="presets">
+                      <span>Mẫu nhanh:</span>
+                      {algorithmPresets.map((preset) => (
+                        <button
+                          key={preset.name}
+                          className="preset-chip"
+                          disabled={busy}
+                          title={preset.alg}
+                          onClick={() => run(parse(preset.alg), 'Chuỗi xoay')}
+                        >
+                          {preset.name} <code>{preset.alg}</code>
+                        </button>
+                      ))}
+                    </div>
                     {error && (
                       <p role="alert" className="error">
                         {error}
@@ -675,8 +745,23 @@ function App() {
                   {past.length > 0 && (
                     <details className="card history">
                       <summary>
-                        <History />
-                        Lịch sử xoay · {past.length}
+                        <div className="history-head">
+                          <span className="actions" style={{ display: 'inline-flex', alignItems: 'center' }}>
+                            <History />
+                            Lịch sử xoay · {past.length} nước
+                          </span>
+                          <button
+                            type="button"
+                            className="copy-btn"
+                            onClick={(e) => {
+                              e.preventDefault()
+                              copyHistory()
+                            }}
+                          >
+                            {copiedHistory ? <Check /> : <Copy />}
+                            {copiedHistory ? 'Đã chép' : 'Chép chuỗi'}
+                          </button>
+                        </div>
                       </summary>
                       <div className="timeline">
                         {past.map((m, i) => (
@@ -695,27 +780,90 @@ function App() {
         <Modal title={modal} close={() => show('')}>
           {modal === 'Phím tắt' ? (
             <>
-              <p>
-                Trong Mô phỏng, <b>R L U D F B</b> xoay các mặt phải, trái, trên, dưới, trước, sau. Chiều
-                thuận tính khi nhìn thẳng vào mặt đang xoay.
-              </p>
-              <p>
-                <b>M E S</b> · Lớp giữa theo chiều L, D, F tương ứng.
-              </p>
-              <p>
-                <b>x y z</b> · Xoay cả khối theo chiều R, U, F.
-              </p>
-              <p>
-                <b>Shift + phím xoay</b> · Xoay nghịch. Trong công thức, thêm dấu ' để xoay nghịch hoặc 2 để
-                xoay nửa vòng.
-              </p>
-              <p>
-                <b>← / →</b> · Lùi hoặc tiến một nước. <b>Esc</b> · Đóng hoặc bỏ chọn.
-              </p>
-              <p>
-                Trong Huấn luyện, dùng sáu phím mặt để xoay. Phím cách bắt đầu, tạm dừng hoặc tiếp tục bấm
-                giờ. Kéo mô hình chỉ đổi góc nhìn, các mặt vẫn giữ ký hiệu ban đầu.
-              </p>
+              <div className="kbd-group">
+                <h3>Xoay mặt & Chiều xoay</h3>
+                <div className="kbd-list">
+                  <div className="kbd-row">
+                    <span className="kbd-keys">
+                      <kbd>R</kbd>
+                      <kbd>L</kbd>
+                      <kbd>U</kbd>
+                      <kbd>D</kbd>
+                      <kbd>F</kbd>
+                      <kbd>B</kbd>
+                    </span>
+                    <span>Xoay 6 mặt ngoài</span>
+                  </div>
+                  <div className="kbd-row">
+                    <span className="kbd-keys">
+                      <kbd>M</kbd>
+                      <kbd>E</kbd>
+                      <kbd>S</kbd>
+                      <kbd>x</kbd>
+                      <kbd>y</kbd>
+                      <kbd>z</kbd>
+                    </span>
+                    <span>Lớp giữa & xoay cả khối (Mô phỏng)</span>
+                  </div>
+                  <div className="kbd-row">
+                    <span className="kbd-keys">
+                      <kbd>Shift</kbd> + <kbd>Phím</kbd>
+                    </span>
+                    <span>Xoay ngược chiều kim đồng hồ (′)</span>
+                  </div>
+                  <div className="kbd-row">
+                    <span className="kbd-keys">
+                      <kbd>1</kbd>
+                      <kbd>2</kbd>
+                      <kbd>3</kbd>
+                    </span>
+                    <span>Chuyển chiều Thuận / Nghịch / 180°</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="kbd-group">
+                <h3>Huấn luyện & Điều hướng</h3>
+                <div className="kbd-list">
+                  <div className="kbd-row">
+                    <span className="kbd-keys">
+                      <kbd>Space</kbd>
+                    </span>
+                    <span>Bắt đầu / Tạm dừng đồng hồ (hoặc Phát/Dừng)</span>
+                  </div>
+                  <div className="kbd-row">
+                    <span className="kbd-keys">
+                      <kbd>Backspace</kbd>
+                    </span>
+                    <span>Hoàn tác nước vừa xoay</span>
+                  </div>
+                  <div className="kbd-row">
+                    <span className="kbd-keys">
+                      <kbd>H</kbd>
+                    </span>
+                    <span>Bật / Tắt gợi ý lời giải (Huấn luyện)</span>
+                  </div>
+                  <div className="kbd-row">
+                    <span className="kbd-keys">
+                      <kbd>Enter</kbd>
+                    </span>
+                    <span>Chuyển bài tiếp theo sau khi hoàn thành</span>
+                  </div>
+                  <div className="kbd-row">
+                    <span className="kbd-keys">
+                      <kbd>←</kbd>
+                      <kbd>→</kbd>
+                    </span>
+                    <span>Lùi / Tiến từng nước (Mô phỏng & Hướng dẫn)</span>
+                  </div>
+                  <div className="kbd-row">
+                    <span className="kbd-keys">
+                      <kbd>Esc</kbd>
+                    </span>
+                    <span>Thu nhỏ toàn màn hình hoặc bỏ chọn viên</span>
+                  </div>
+                </div>
+              </div>
             </>
           ) : (
             <>
@@ -733,9 +881,8 @@ function App() {
                 của mặt đó cũng đổi chỗ.
               </p>
               <p>
-                Trong Mô phỏng, nhấn đường tròn hoặc chữ trên vòng để xoay lớp đó. Chọn một điểm để tìm các ô
-                cùng viên. Số ô từ 1 đến 9 được đọc theo hàng khi nhìn trực diện mỗi mặt. Biểu tượng lưới mở
-                hình trải sáu mặt.
+                Nhấn đường tròn hoặc chữ trên vòng để xoay lớp đó. Chọn một điểm để tìm các ô cùng viên. Số ô
+                từ 1 đến 9 được đọc theo hàng khi nhìn trực diện mỗi mặt. Biểu tượng lưới mở hình trải sáu mặt.
               </p>
             </>
           )}
