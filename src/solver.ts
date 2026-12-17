@@ -1,4 +1,5 @@
 import Cube from 'cubejs'
+import { cubeConfig } from './config'
 
 const faces = 'URFDLB'
 const centersOf = (state: string) => [4, 13, 22, 31, 40, 49].map((i) => state[i]).join('')
@@ -75,7 +76,7 @@ export function solve(state: string): string[] {
   let algorithm = shortSolution(cube)
   if (!algorithm) {
     Cube.initSolver()
-    algorithm = cube.solve(30)
+    algorithm = cube.solve(cubeConfig.solverMaxDepth)
   }
   if (!cube.move(algorithm).isSolved()) throw new Error('Không thể xác minh lời giải.')
   return algorithm.trim().split(/\s+/)

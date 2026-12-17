@@ -2,12 +2,13 @@ import { expect, test } from 'vitest'
 import Cube from 'cubejs'
 import { readTraining, trainingUrl, randomSelection } from './trainingUrl'
 import { apply, defaultState, inverse, parse } from './cube'
+import { cubeConfig } from './config'
 import { randomDrill, drills, meetsGoal } from './training'
 
 test('all CFOP setups preserve earlier stages and finish with the example moves', () => {
   expect(new Set(drills.map((d) => d.stage)).size).toBe(4)
   for (const drill of drills) {
-    const start = new Cube().move("x'").move(inverse(drill.algorithm)).asString()
+    const start = new Cube().move(cubeConfig.defaultOrientation).move(inverse(drill.algorithm)).asString()
     expect(meetsGoal(start, drill.stage), drill.title).toBe(false)
     for (const earlier of ['Cross', 'F2L', 'OLL', 'PLL'] as const) {
       if (earlier === drill.stage) break
@@ -92,7 +93,7 @@ test('random setups reproduce legal, unfinished positions and keep earlier goals
     const seen = new Set<string>()
     for (let i = 0; i < 40; i++) {
       const d = randomDrill(stage, rng)
-      let state = new Cube().move("x'").move(d.setup).asString()
+      let state = new Cube().move(cubeConfig.defaultOrientation).move(d.setup).asString()
       seen.add(state)
       expect(state).toBe(apply(defaultState, d.setup))
       for (const prior of stages.slice(0, stages.indexOf(stage))) expect(meetsGoal(state, prior)).toBe(true)
@@ -119,7 +120,7 @@ test('full solves reproduce the real scramble and require all six faces', () => 
     expect(axes.every((a, j) => a !== axes[j - 1])).toBe(true)
     expect(moves.every((m) => /^[URFDLB]['2]?$/.test(m))).toBe(true)
     const state = apply(defaultState, drill.setup)
-    expect(new Cube().move("x'").move(drill.setup).asString()).toBe(state)
+    expect(new Cube().move(cubeConfig.defaultOrientation).move(drill.setup).asString()).toBe(state)
     expect(meetsGoal(state, 'Cross')).toBe(false)
     expect(meetsGoal(state, 'Full')).toBe(false)
     expect(apply(state, drill.algorithm)).toBe(defaultState)

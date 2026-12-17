@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  Box,
+  Orbit,
+  Info,
   Focus,
   Play,
   Pause,
@@ -8,21 +11,16 @@ import {
   ChevronRight,
   Timer,
 } from "lucide-react";
-import { apply, inverse, names, faces } from "./cube";
+import { apply, colorNames, faceColorName, inverse, names } from "./cube";
+import { playbackConfig, type Face } from "./config";
 import Model from "./Model";
+import { Diagram, axes } from "./Diagrams";
 
-const speeds = [0.5, 1, 1.5, 2];
+const speeds = playbackConfig.speeds;
 
-export const colorNames: Record<string, string> = {
-  U: "Trắng",
-  R: "Đỏ",
-  F: "Xanh lá",
-  D: "Vàng",
-  L: "Cam",
-  B: "Xanh dương",
-};
-function center(state: string, face: string) {
-  return colorNames[state[faces.indexOf(face) * 9 + 4]].toLowerCase();
+export { colorNames };
+function center(state: string, face: Face) {
+  return faceColorName(state, face);
 }
 
 export function CubePanel({
@@ -30,40 +28,113 @@ export function CubePanel({
   move = null,
   duration = 0,
   onPaint,
+  diagram: controlledDiagram,
+  onDiagramChange,
+  onOpenDiagramInfo,
 }: {
   state: string;
   move?: string | null;
   duration?: number;
   onPaint?: (i: number) => void;
+  diagram?: boolean;
+  onDiagramChange?: (next: boolean) => void;
+  onOpenDiagramInfo?: () => void;
 }) {
   const [camera, reset] = useState(0);
+  const [internalDiagram, setInternalDiagram] = useState(false);
+  const diagram = controlledDiagram ?? internalDiagram;
+  const setDiagram = onDiagramChange ?? setInternalDiagram;
   return (
     <article className="card view guide-model">
       <div className="bar row">
-        <h2>{onPaint ? "Tô màu trên khối" : "Mô hình 3D"}</h2>
-        <button
-          className="icon"
-          title="Đặt lại góc nhìn"
-          aria-label="Đặt lại góc nhìn"
-          onClick={() => reset((c) => c + 1)}
-        >
-          <Focus />
-        </button>
+        <h2>
+          {diagram ? <Orbit /> : <Box />}
+          {diagram
+            ? "Sơ đồ 9 vòng"
+            : onPaint
+              ? "Tô màu trên khối"
+              : "Mô hình 3D"}
+          {diagram && onOpenDiagramInfo && (
+            <button
+              className="icon"
+              title="Cách đọc sơ đồ"
+              aria-label="Cách đọc sơ đồ"
+              onClick={onOpenDiagramInfo}
+            >
+              <Info />
+            </button>
+          )}
+        </h2>
+        <div className="actions">
+          {!diagram && (
+            <button
+              className="icon"
+              title="Đặt lại góc nhìn"
+              aria-label="Đặt lại góc nhìn"
+              onClick={() => reset((c) => c + 1)}
+            >
+              <Focus />
+            </button>
+          )}
+          <div className="seg bar-seg" role="group" aria-label="Chế độ hiển thị">
+            <button
+              aria-pressed={!diagram}
+              title="Xem mô hình 3D"
+              onClick={() => setDiagram(false)}
+            >
+              <Box />
+              3D
+            </button>
+            <button
+              aria-pressed={diagram}
+              title="Xem sơ đồ 9 vòng"
+              onClick={() => setDiagram(true)}
+            >
+              <Orbit />
+              Sơ đồ
+            </button>
+          </div>
+        </div>
       </div>
       <div className="stage">
-        <Model
-          state={state}
-          selected={null}
-          move={move}
-          duration={duration}
-          onSelect={onPaint ?? (() => {})}
-          resetKey={camera}
-        />
+        {diagram ? (
+          <Diagram
+            state={state}
+            selected={null}
+            move={move}
+            duration={duration}
+            hover=""
+            disabled
+            onSelect={onPaint ?? (() => {})}
+          />
+        ) : (
+          <Model
+            state={state}
+            selected={null}
+            move={move}
+            duration={duration}
+            onSelect={onPaint ?? (() => {})}
+            resetKey={camera}
+          />
+        )}
       </div>
-      <div className="foot">
-        {onPaint
-          ? "Kéo để xem các mặt · Nhấn vào ô để tô màu"
-          : "Kéo để xem các mặt · Giữ nguyên theo cầm Rubik thật"}
+      <div className={"foot" + (diagram && !onPaint ? " legend" : "")}>
+        {diagram ? (
+          onPaint ? (
+            "Nhấn vào chấm màu trên sơ đồ để tô màu"
+          ) : (
+            [0, 1, 2].map((i) => (
+              <span key={i}>
+                <i style={{ background: axes[i] }} />
+                Trục {"XYZ"[i]}
+              </span>
+            ))
+          )
+        ) : onPaint ? (
+          "Kéo để xem các mặt · Nhấn vào ô để tô màu"
+        ) : (
+          "Kéo để xem các mặt · Giữ nguyên theo cầm Rubik thật"
+        )}
       </div>
     </article>
   );
@@ -73,18 +144,24 @@ export default function MovePlayer({
   initial,
   moves,
   close,
+  diagram,
+  onDiagramChange,
+  onOpenDiagramInfo,
 }: {
   initial: string;
   moves: string[];
   close: () => void;
+  diagram?: boolean;
+  onDiagramChange?: (next: boolean) => void;
+  onOpenDiagramInfo?: () => void;
 }) {
   const [cursor, seek] = useState(0);
   const [playing, play] = useState(false);
   const [delta, step] = useState(0);
-  const [speed, setSpeed] = useState(1);
+  const [speed, setSpeed] = useState<number>(playbackConfig.defaultSpeed);
   const duration = matchMedia("(prefers-reduced-motion: reduce)").matches
-    ? 30
-    : Math.round(340 / speed);
+    ? playbackConfig.reducedMotionMs
+    : Math.round(playbackConfig.playerTurnMs / speed);
   const done = cursor === moves.length;
   const next = moves[cursor];
   const state = apply(initial, moves.slice(0, cursor).join(" "));
@@ -106,7 +183,7 @@ export default function MovePlayer({
           step(0);
         } else step(1);
       },
-      delta ? duration : Math.round(950 / speed),
+      delta ? duration : Math.round(playbackConfig.playerStepDelayMs / speed),
     );
     return () => clearTimeout(id);
   }, [delta, playing, done, cursor, duration, moves.length, speed]);
@@ -148,6 +225,9 @@ export default function MovePlayer({
       <CubePanel
         state={state}
         duration={duration}
+        diagram={diagram}
+        onDiagramChange={onDiagramChange}
+        onOpenDiagramInfo={onOpenDiagramInfo}
         move={
           delta === 1 ? next : delta === -1 ? inverse(moves[cursor - 1]) : null
         }
@@ -192,7 +272,7 @@ export default function MovePlayer({
               <div>
                 <strong>
                   Bước {cursor + 1} · Mặt {names[next[0]].toLowerCase()} (tâm{" "}
-                  {center(initial, next[0])})
+                  {center(initial, next[0] as Face)})
                 </strong>
                 <p>
                   {next.endsWith("2")

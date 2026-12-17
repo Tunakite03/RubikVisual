@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { colors, turn } from './cube'
+import { cubeConfig } from './config'
 import { makeCube, paintFallback } from './modelGeometry'
 
 type Props = {
@@ -19,8 +20,8 @@ function createModel(canvas: HTMLCanvasElement) {
   const renderer = context ? new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: true }) : null
   const fallback = renderer ? null : canvas.getContext('2d')
   const camera = new THREE.OrthographicCamera(-3, 3, 3, -3, 0.1, 50)
-  const defaultYaw = THREE.MathUtils.degToRad(37)
-  const defaultPitch = THREE.MathUtils.degToRad(27)
+  const defaultYaw = THREE.MathUtils.degToRad(cubeConfig.camera.yawDeg)
+  const defaultPitch = THREE.MathUtils.degToRad(cubeConfig.camera.pitchDeg)
   let yaw = defaultYaw,
     pitch = defaultPitch
   let props: Props
@@ -131,7 +132,7 @@ function createModel(canvas: HTMLCanvasElement) {
       }
       const selected = next.selected === null ? null : cube.stickers[next.selected]?.piece
       cube.stickers.forEach(({ face, ring, piece }, index) => {
-        face.material.color.set(next.state[index] === 'U' ? '#eaf0fa' : colors[next.state[index]])
+        face.material.color.set(next.state[index] === 'U' ? cubeConfig.modelWhiteTint : colors[next.state[index]])
         ring.visible = piece === selected
       })
       const initial = !props

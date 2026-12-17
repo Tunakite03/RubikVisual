@@ -29,14 +29,12 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import { apply, colors, defaultState, destination, faces, inverse, names, pieces, solved } from './cube'
+import { playbackConfig, storageKeys } from './config'
 import { drills, goals, meetsGoal, type Drill } from './training'
 import { readTraining, randomSelection, trainingUrl } from './trainingUrl'
 import Model from './Model'
 import { Diagram, Net, axes } from './Diagrams'
 import './training.css'
-
-const STORAGE_RESULTS = 'rubiklab-training-results-v1'
-const STORAGE_AUTO_TIMER = 'rubiklab-auto-timer-v1'
 
 const seconds = (ms: number) => (ms / 1000).toFixed(2) + ' s'
 type Result = { drill: string; time: number | null; moves: number; assisted: boolean; partial: boolean }
@@ -45,10 +43,10 @@ type ViewMode = 'both' | '3d' | 'diagram'
 
 function loadResults(): Result[] {
   try {
-    const raw = localStorage.getItem(STORAGE_RESULTS)
+    const raw = localStorage.getItem(storageKeys.trainingResults)
     if (!raw) return []
     const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed.slice(0, 200) : []
+    return Array.isArray(parsed) ? parsed.slice(0, storageKeys.maxTrainingResults) : []
   } catch {
     return []
   }
@@ -56,7 +54,7 @@ function loadResults(): Result[] {
 
 function loadAutoTimer(): boolean {
   try {
-    const raw = localStorage.getItem(STORAGE_AUTO_TIMER)
+    const raw = localStorage.getItem(storageKeys.trainingAutoTimer)
     return raw === null ? true : raw === '1'
   } catch {
     return true
@@ -121,7 +119,7 @@ export default function Training({
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_RESULTS, JSON.stringify(results.slice(0, 200)))
+      localStorage.setItem(storageKeys.trainingResults, JSON.stringify(results.slice(0, storageKeys.maxTrainingResults)))
     } catch {
       // Ignore storage quota errors
     }
@@ -131,7 +129,7 @@ export default function Training({
     setAutoTimer((prev) => {
       const next = !prev
       try {
-        localStorage.setItem(STORAGE_AUTO_TIMER, next ? '1' : '0')
+        localStorage.setItem(storageKeys.trainingAutoTimer, next ? '1' : '0')
       } catch {
         // Ignore
       }
@@ -194,7 +192,7 @@ export default function Training({
         onToggleAutoTimer={toggleAutoTimer}
         onOpenDiagramInfo={onOpenDiagramInfo}
         onClearResults={() => save((prev) => prev.filter((r) => r.drill !== id))}
-        record={(r) => save((prev) => [r, ...prev].slice(0, 200))}
+        record={(r) => save((prev) => [r, ...prev].slice(0, storageKeys.maxTrainingResults))}
         restart={() => restart((r) => r + 1)}
         next={session.custom ? random : () => stepCase(1)}
       >
@@ -360,7 +358,9 @@ function Practice({
   const [attempts, count] = useState(0)
   const active = queue[0]
   const running = clock.started !== null
-  const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 30 : 160
+  const duration = matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? playbackConfig.reducedMotionMs
+    : playbackConfig.trainingTurnMs
 
   const validTimes = results.flatMap((r) => (r.time !== null && !r.assisted && !r.partial ? [r.time] : []))
   const bestTime = validTimes.length > 0 ? Math.min(...validTimes) : null

@@ -1,15 +1,11 @@
+import { cubeConfig, type Face } from './config'
+
 type Vec = [number, number, number]
 type Axis = 0 | 1 | 2
 export const faces = 'URFDLB'
 export const solved = [...faces].map((f) => f.repeat(9)).join('')
-export const colors: Record<string, string> = {
-  U: '#fcfdff',
-  R: '#f3383d',
-  F: '#10b975',
-  D: '#ffda27',
-  L: '#ff8724',
-  B: '#2878fa',
-}
+export const colors: Record<string, string> = cubeConfig.colors
+export const colorNames: Record<string, string> = cubeConfig.colorNames
 export const names: Record<string, string> = {
   U: 'Trên',
   R: 'Phải',
@@ -43,8 +39,8 @@ export const slots = Array.from({ length: 54 }, (_, i) => {
 export function parse(input: string) {
   const compact = input.replace(/[’′]/g, "'").replace(/\s/g, '')
   const tokens = compact.match(/[URFDLBMESxyz]['2]?/g) ?? []
-  if (tokens.join('') !== compact || tokens.length > 500)
-    throw Error('Dùng U R F D L B M E S x y z, có thể thêm ’ hoặc 2. Tối đa 500 nước.')
+  if (tokens.join('') !== compact || tokens.length > cubeConfig.maxAlgorithmMoves)
+    throw Error(`Dùng U R F D L B M E S x y z, có thể thêm ’ hoặc 2. Tối đa ${cubeConfig.maxAlgorithmMoves} nước.`)
   return tokens
 }
 export function inverse(input: string) {
@@ -93,8 +89,12 @@ export function apply(state: string, algorithm: string) {
   }
   return state
 }
-// Rotate the entire solved cube so white sits on F (front), blue on U, and red on R, preserving handedness.
-export const defaultState = apply(solved, "x'")
+// Rotate the entire solved cube according to cubeConfig.defaultOrientation, preserving handedness.
+export const defaultState = apply(solved, cubeConfig.defaultOrientation)
+export const faceColor = (state: string, face: Face) => state[faces.indexOf(face) * 9 + 4] as Face
+export const faceColorName = (state: string, face: Face) => colorNames[faceColor(state, face)].toLowerCase()
+export const defaultFaceColor = (face: Face) => faceColor(defaultState, face)
+export const defaultFaceColorName = (face: Face) => faceColorName(defaultState, face)
 
 // Match the default camera: the F cluster sits left of R, with U above D.
 const centers = [

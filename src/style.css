@@ -951,12 +951,22 @@ kbd {
   position: absolute !important;
   inset: 0;
 }
+.bar-seg {
+  padding: 2px;
+  border-radius: 8px;
+}
+.bar-seg button {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 0.8rem;
+  border-radius: 6px;
+}
 .guide-panel {
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 18px 20px;
-  justify-content: center;
+  justify-content: start;
 }
 .guide-panel p {
   line-height: 1.55;

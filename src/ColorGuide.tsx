@@ -1,13 +1,14 @@
 import { useState, useRef, useEffect } from 'react'
 import { RotateCcw, Undo2, CheckCircle2, Shuffle } from 'lucide-react'
-import { colors, faces, defaultState, apply, analyze } from './cube'
+import { colorNames, colors, faces, defaultState, apply, analyze } from './cube'
+import { cubeConfig } from './config'
 import { validate } from './solver'
 import { Net } from './Diagrams'
-import MovePlayer, { CubePanel, colorNames } from './MovePlayer'
+import MovePlayer, { CubePanel } from './MovePlayer'
 
 function sampleScramble() {
   const moves: string[] = []
-  while (moves.length < 12) {
+  while (moves.length < cubeConfig.scrambleLength.colorGuide) {
     const f = faces[Math.floor(Math.random() * 6)]
     if (moves.at(-1)?.[0] !== f) moves.push(f + ['', "'", '2'][Math.floor(Math.random() * 3)])
   }
@@ -17,11 +18,14 @@ function sampleScramble() {
 export default function ColorGuide({
   state,
   change,
+  onOpenDiagramInfo,
 }: {
   state: string
   change: (s: string) => void
+  onOpenDiagramInfo?: () => void
 }) {
-  const [color, choose] = useState('R')
+  const [color, choose] = useState<string>(cubeConfig.defaultBrushColor)
+  const [diagram, setDiagram] = useState(false)
   const [history, save] = useState<string[]>([])
   const [message, report] = useState<{ text: string; tone: 'neutral' | 'error' | 'ok' } | null>(null)
   const [moves, solution] = useState<string[] | null>(null)
@@ -71,10 +75,26 @@ export default function ColorGuide({
     }
     w.postMessage(state)
   }
-  if (moves) return <MovePlayer initial={state} moves={moves} close={() => solution(null)} />
+  if (moves)
+    return (
+      <MovePlayer
+        initial={state}
+        moves={moves}
+        close={() => solution(null)}
+        diagram={diagram}
+        onDiagramChange={setDiagram}
+        onOpenDiagramInfo={onOpenDiagramInfo}
+      />
+    )
   return (
     <div className="visuals color-guide">
-      <CubePanel state={state} onPaint={paint} />
+      <CubePanel
+        state={state}
+        onPaint={paint}
+        diagram={diagram}
+        onDiagramChange={setDiagram}
+        onOpenDiagramInfo={onOpenDiagramInfo}
+      />
       <section className="card guide-panel">
         <div className="row">
           <h2>Nhập màu 6 mặt</h2>

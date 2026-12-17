@@ -1,17 +1,10 @@
 import { useLayoutEffect, useRef } from 'react'
-import { colors, dots, faces, pieces, rings, slots, solved, turn, destination, arcDistance } from './cube'
-export const axes = ['#8960ec', '#3986ff', '#0cb59d']
+import { colorNames, colors, dots, faces, pieces, rings, slots, solved, turn, destination, arcDistance } from './cube'
+import { cubeConfig } from './config'
+export const axes = cubeConfig.axisColors
 type Props = { state: string; selected: number | null; onSelect: (i: number) => void }
-const faceNames: Record<string, string> = {
-  U: 'trắng',
-  R: 'đỏ',
-  F: 'xanh lá',
-  D: 'vàng',
-  L: 'cam',
-  B: 'xanh dương',
-}
 function description(state: string, i: number) {
-  return 'Ô ' + solved[i] + ((i % 9) + 1) + ' · ' + faceNames[state[i]]
+  return 'Ô ' + solved[i] + ((i % 9) + 1) + ' · ' + colorNames[state[i]].toLowerCase()
 }
 export function Net({ state, selected, onSelect }: Props) {
   return (

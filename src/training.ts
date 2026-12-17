@@ -1,11 +1,28 @@
 import { cases, type CaseStage } from './cfop'
-import { apply, inverse, defaultState, parse, pieces, solved } from './cube'
+import { cubeConfig } from './config'
+import {
+  apply,
+  defaultFaceColor,
+  defaultFaceColorName,
+  defaultState,
+  inverse,
+  parse,
+  pieces,
+  solved,
+} from './cube'
+
+const topColor = defaultFaceColorName('U')
+const bottomColor = defaultFaceColorName('D')
+const frontColor = defaultFaceColorName('F')
+const rightColor = defaultFaceColorName('R')
+const f2lCornerKey = [defaultFaceColor('D'), defaultFaceColor('F'), defaultFaceColor('R')].sort().join('')
+const f2lEdgeKey = [defaultFaceColor('F'), defaultFaceColor('R')].sort().join('')
 
 export const goals = {
   Full: 'Giải cả khối từ đầu đến khi cả 6 mặt đồng màu.',
-  Cross: 'Ghép dấu cộng xanh lá ở đáy, khớp bốn cạnh với tâm bên.',
-  F2L: 'Ghép đúng hai tầng dưới, kể cả mặt xanh lá.',
-  OLL: 'Giữ hai tầng dưới và đưa cả chín ô xanh dương lên trên.',
+  Cross: `Ghép dấu cộng ${bottomColor} ở đáy, khớp bốn cạnh với tâm bên.`,
+  F2L: `Ghép đúng hai tầng dưới, kể cả mặt ${bottomColor}.`,
+  OLL: `Giữ hai tầng dưới và đưa cả chín ô ${topColor} lên trên.`,
   PLL: 'Đưa các viên tầng cuối về đúng vị trí để hoàn thành khối.',
 }
 type Stage = keyof typeof goals
@@ -15,19 +32,19 @@ export const drills: Drill[] = [
     stage: 'Cross',
     title: 'Cạnh phải',
     algorithm: "R'",
-    tip: 'Tìm cạnh xanh lá – đỏ ở mặt trước. Nhìn theo tâm đỏ khi đưa cạnh về đáy.',
+    tip: `Tìm cạnh ${bottomColor} – ${rightColor} ở mặt trước. Nhìn theo tâm ${rightColor} khi đưa cạnh về đáy.`,
   },
   {
     stage: 'Cross',
     title: 'Hai cạnh',
     algorithm: "F2 L'",
-    tip: 'Tìm hai cạnh xanh lá còn thiếu. Lên kế hoạch cho cả hai trước khi xoay.',
+    tip: `Tìm hai cạnh ${bottomColor} còn thiếu. Lên kế hoạch cho cả hai trước khi xoay.`,
   },
   {
     stage: 'Cross',
     title: 'Cạnh ở tầng trên',
     algorithm: 'F2',
-    tip: 'Căn màu bên hông của cạnh xanh lá với tâm trước rồi xoay nửa vòng.',
+    tip: `Căn màu bên hông của cạnh ${bottomColor} với tâm trước rồi xoay nửa vòng.`,
   },
   {
     stage: 'Cross',
@@ -39,7 +56,7 @@ export const drills: Drill[] = [
     stage: 'Cross',
     title: 'Ba cạnh',
     algorithm: "L F2 R'",
-    tip: 'Theo dõi ba cạnh xanh lá ở bên trái, phía trước và bên phải. Giữ nguyên cạnh đáy phía sau.',
+    tip: `Theo dõi ba cạnh ${bottomColor} ở bên trái, phía trước và bên phải. Giữ nguyên cạnh đáy phía sau.`,
   },
   {
     stage: 'Cross',
@@ -58,7 +75,7 @@ export function randomDrill(stage: Stage, rng = Math.random, previous?: string):
     const axes = ['UD', 'RL', 'FB']
     const moves: string[] = []
     let previousAxis = ''
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < cubeConfig.scrambleLength.trainingFull; i++) {
       // Start on all three axes and avoid adjacent turns that commute or cancel.
       const axis = pick(axes.filter((a) => a !== previousAxis && (i !== 2 || !a.includes(moves[0][0]))))
       moves.push(pick([...axis]) + pick(['', "'", '2']))
@@ -75,13 +92,13 @@ export function randomDrill(stage: Stage, rng = Math.random, previous?: string):
       setup,
       title: 'Cả khối',
       algorithm: inverse(setup),
-      tip: 'Đây là chuỗi đảo ngược các nước trộn. Khi tự giải, hãy bắt đầu từ dấu cộng xanh lá rồi tiếp tục với F2L, OLL và PLL.',
+      tip: `Đây là chuỗi đảo ngược các nước trộn. Khi tự giải, hãy bắt đầu từ dấu cộng ${bottomColor} rồi tiếp tục với F2L, OLL và PLL.`,
     }
   }
   const base = pick(drills.filter((d) => d.stage === stage && d.title !== previous))
   const moves: string[] = []
   if (stage === 'Cross') {
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < cubeConfig.scrambleLength.trainingCross; i++) {
       const options = [...'RFLBDU'].filter((f) => f !== moves.at(-1)?.[0] && !(i === 0 && f === 'U'))
       moves.push(pick(options) + pick(['', "'", '2']))
     }
@@ -111,7 +128,7 @@ export function randomDrill(stage: Stage, rng = Math.random, previous?: string):
     algorithm: solution.join(' '),
     tip:
       stage === 'Cross'
-        ? 'Căn từng cạnh xanh lá với tâm bên trước khi đưa xuống đáy.'
+        ? `Căn từng cạnh ${bottomColor} với tâm bên trước khi đưa xuống đáy.`
         : caseTip(stage, initial),
   }
 }
@@ -139,10 +156,10 @@ function caseTip(stage: CaseStage, state: string) {
       return ids.map((i) => solved[i]).join('')
     }
     return (
-      'Tìm góc xanh lá – trắng – đỏ ở ' +
-      location('FRU') +
-      ' và cạnh trắng – đỏ ở ' +
-      location('RU') +
+      `Tìm góc ${bottomColor} – ${frontColor} – ${rightColor} ở ` +
+      location(f2lCornerKey) +
+      ` và cạnh ${frontColor} – ${rightColor} ở ` +
+      location(f2lEdgeKey) +
       '. Ghép cặp vào khe trước bên phải, giữ nguyên ba khe còn lại.'
     )
   }
@@ -154,7 +171,7 @@ function caseTip(stage: CaseStage, state: string) {
       count([1, 3, 5, 7]) +
       ' cạnh và ' +
       count([0, 2, 6, 8]) +
-      ' góc đã ngửa xanh dương. Dùng các ô xanh dương ở mặt bên để xác định hướng cầm.'
+      ` góc đã ngửa ${topColor}. Dùng các ô ${topColor} ở mặt bên để xác định hướng cầm.`
     )
   }
   const sides = [9, 18, 36, 45]

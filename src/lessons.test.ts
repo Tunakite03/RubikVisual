@@ -1,8 +1,9 @@
 import Cube from 'cubejs'
 import { describe, expect, it } from 'vitest'
 import { lessons } from './lessons'
+import { cubeConfig } from './config'
 
-const solved = new Cube().move("x'").asString()
+const solved = new Cube().move(cubeConfig.defaultOrientation).asString()
 const sides = [9, 18, 36, 45]
 const topCorners = [
   [8, 9, 20],
@@ -35,7 +36,7 @@ describe('beginner lessons', () => {
     expect(lessons).toHaveLength(7)
     lessons.forEach(({ algorithm, title }, index) => {
       expect(algorithm, title).toMatch(/^[URFDLB]['2]?( [URFDLB]['2]?)*$/)
-      const cube = new Cube().move("x'").move(Cube.inverse(algorithm))
+      const cube = new Cube().move(cubeConfig.defaultOrientation).move(Cube.inverse(algorithm))
       const progress = milestones(cube.asString())
       expect(progress.slice(0, index).every(Boolean), title).toBe(true)
       expect(progress[index], title).toBe(false)

@@ -40,6 +40,7 @@ import {
   apply,
   analyze,
   colors,
+  defaultFaceColorName,
   defaultState,
   destination,
   faces,
@@ -49,27 +50,20 @@ import {
   pieces,
   solved,
 } from './cube'
+import { algorithmPresets, cubeConfig, playbackConfig, storageKeys } from './config'
 import { lessons } from './lessons'
 import ColorGuide from './ColorGuide'
 import Training from './TrainingView'
 import { trainingUrl } from './trainingUrl'
 
-const STORAGE_THEME = 'rubiklab-theme-v1'
 const pages = ['Mô phỏng', 'Hướng dẫn giải', 'Huấn luyện']
 const pageIcons = [Box, BookOpen, Target]
-const speeds = [0.5, 1, 1.5, 2]
+const speeds = playbackConfig.speeds
 const orientations = ['Thuận', 'Nghịch', '180°']
-const algorithmPresets = [
-  { name: 'Sexy Move', alg: "R U R' U'" },
-  { name: 'Sune', alg: "R U R' U R U2 R'" },
-  { name: 'T-Perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'" },
-  { name: 'Caro', alg: 'M2 E2 S2' },
-  { name: '6 chấm tâm', alg: "U D' R L' F B' U D'" },
-]
 
 function loadTheme(): boolean {
   try {
-    const saved = localStorage.getItem(STORAGE_THEME)
+    const saved = localStorage.getItem(storageKeys.theme)
     if (saved === 'dark') return true
     if (saved === 'light') return false
   } catch {
@@ -88,7 +82,7 @@ const newSession = (state = defaultState, future: string[] = [], label = '') => 
 type Session = ReturnType<typeof newSession>
 function scramble() {
   const moves: string[] = []
-  while (moves.length < 20) {
+  while (moves.length < cubeConfig.scrambleLength.simulation) {
     const f = faces[Math.floor(Math.random() * 6)]
     if (moves.at(-1)?.[0] !== f) moves.push(f + ['', "'", '2'][Math.floor(Math.random() * 3)])
   }
@@ -164,7 +158,7 @@ function App() {
   const update = learn ? setSample : setWork
   const [active, start] = useState<{ move: string; back: boolean; duration: number } | null>(null)
   const [playing, play] = useState(false),
-    [speed, setSpeed] = useState(1),
+    [speed, setSpeed] = useState<number>(playbackConfig.defaultSpeed),
     [mode, setMode] = useState(0)
   const [selected, select] = useState<number | null>(null),
     [hover, setHover] = useState('')
@@ -180,7 +174,7 @@ function App() {
   useEffect(() => {
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
     try {
-      localStorage.setItem(STORAGE_THEME, dark ? 'dark' : 'light')
+      localStorage.setItem(storageKeys.theme, dark ? 'dark' : 'light')
     } catch {
       // Ignore storage errors
     }
@@ -248,7 +242,9 @@ function App() {
     start({
       move: back ? inverse(m) : m,
       back,
-      duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 30 : Math.round(360 / speed),
+      duration: matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? playbackConfig.reducedMotionMs
+        : Math.round(playbackConfig.simulationTurnMs / speed),
     })
   }
   function rotate(m: string) {
@@ -277,7 +273,7 @@ function App() {
       play(false)
       return
     }
-    const id = setTimeout(() => step(), label === 'Nước xoay' ? 0 : 120 / speed)
+    const id = setTimeout(() => step(), label === 'Nước xoay' ? 0 : playbackConfig.simulationStepDelayMs / speed)
     return () => clearTimeout(id)
   }, [active, playing, future, speed, update, label])
   function mix() {
@@ -573,7 +569,11 @@ function App() {
             </div>
           </div>
           {colorGuide ? (
-            <ColorGuide state={painted} change={setPainted} />
+            <ColorGuide
+              state={painted}
+              change={setPainted}
+              onOpenDiagramInfo={() => show('Cách đọc sơ đồ')}
+            />
           ) : (
             <>
               {learn && (
@@ -874,7 +874,8 @@ function App() {
               <p>
                 Mỗi cặp vòng khác trục giao nhau ở hai ô thuộc hai mặt đối diện. Điểm gần tâm nhóm vòng còn
                 lại hơn thuộc mặt R, U hoặc F. Điểm xa hơn thuộc L, D hoặc B. Với hai nhóm X và Z, cụm trên là
-                mặt U (mặc định xanh dương), cụm dưới là mặt D (mặc định xanh lá).
+                mặt U (mặc định {defaultFaceColorName('U')}), cụm dưới là mặt D (mặc định{' '}
+                {defaultFaceColorName('D')}).
               </p>
               <p>
                 Một lượt xoay 90° dịch 12 điểm trên vòng đi ba vị trí. Khi xoay mặt ngoài, tám ô bao quanh tâm
