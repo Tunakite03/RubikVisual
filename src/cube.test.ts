@@ -15,17 +15,18 @@ import {
   arcDistance,
 } from './cube'
 
-test('default orientation has yellow on top and white on the bottom', () => {
-  expect(defaultState.slice(0, 9)).toBe('DDDDDDDDD')
-  expect(defaultState.slice(27, 36)).toBe('UUUUUUUUU')
-  expect(defaultState).toBe(new Cube().move('x2').asString())
+test('default orientation has blue on top, white in front and green on the bottom', () => {
+  expect(defaultState.slice(0, 9)).toBe('BBBBBBBBB')
+  expect(defaultState.slice(18, 27)).toBe('UUUUUUUUU')
+  expect(defaultState.slice(27, 36)).toBe('FFFFFFFFF')
+  expect(defaultState).toBe(new Cube().move("x'").asString())
 })
 
-test('the diagram matches the default camera: U above D, blue F left and red R right', () => {
+test('the diagram matches the default camera: U above D, white F left and red R right', () => {
   const top = dots.slice(0, 9)
   const bottom = dots.slice(27, 36)
   expect(Math.max(...top.map(p => p.y))).toBeLessThan(Math.min(...bottom.map(p => p.y)))
-  expect(defaultState.slice(18, 27)).toBe('BBBBBBBBB')
+  expect(defaultState.slice(18, 27)).toBe('UUUUUUUUU')
   expect(defaultState.slice(9, 18)).toBe('RRRRRRRRR')
   expect(dots.slice(18, 27).every((p) => p.x < 0)).toBe(true)
   expect(dots.slice(9, 18).every((p) => p.x > 0)).toBe(true)
@@ -52,11 +53,11 @@ test('rows and columns on U, R and F follow the default 3D view', () => {
   }
 })
 
-test('R moves the white column to the right side of the front face', () => {
+test('R moves the green column to the right side of the front face', () => {
   const state = apply(defaultState, 'R')
-  const white = dots.slice(18, 27).filter((_, i) => state[18 + i] === 'U')
-  expect(white).toHaveLength(3)
-  expect(white.every((p) => p.x > dots[22].x)).toBe(true)
+  const green = dots.slice(18, 27).filter((_, i) => state[18 + i] === 'F')
+  expect(green).toHaveLength(3)
+  expect(green.every((p) => p.x > dots[22].x)).toBe(true)
 })
 
 test('54 unique stickers on exactly two rings each', () => {

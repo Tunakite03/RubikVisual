@@ -3,9 +3,9 @@ import { apply, inverse, defaultState, parse, pieces, solved } from './cube'
 
 export const goals = {
   Full: 'Giải cả khối từ đầu đến khi cả 6 mặt đồng màu.',
-  Cross: 'Ghép dấu cộng trắng ở đáy, khớp bốn cạnh với tâm bên.',
-  F2L: 'Ghép đúng hai tầng dưới, kể cả mặt trắng.',
-  OLL: 'Giữ hai tầng dưới và đưa cả chín ô vàng lên trên.',
+  Cross: 'Ghép dấu cộng xanh lá ở đáy, khớp bốn cạnh với tâm bên.',
+  F2L: 'Ghép đúng hai tầng dưới, kể cả mặt xanh lá.',
+  OLL: 'Giữ hai tầng dưới và đưa cả chín ô xanh dương lên trên.',
   PLL: 'Đưa các viên tầng cuối về đúng vị trí để hoàn thành khối.',
 }
 type Stage = keyof typeof goals
@@ -15,19 +15,19 @@ export const drills: Drill[] = [
     stage: 'Cross',
     title: 'Cạnh phải',
     algorithm: "R'",
-    tip: 'Tìm cạnh trắng – đỏ ở mặt trước. Nhìn theo tâm đỏ khi đưa cạnh về đáy.',
+    tip: 'Tìm cạnh xanh lá – đỏ ở mặt trước. Nhìn theo tâm đỏ khi đưa cạnh về đáy.',
   },
   {
     stage: 'Cross',
     title: 'Hai cạnh',
     algorithm: "F2 L'",
-    tip: 'Tìm hai cạnh trắng còn thiếu. Lên kế hoạch cho cả hai trước khi xoay.',
+    tip: 'Tìm hai cạnh xanh lá còn thiếu. Lên kế hoạch cho cả hai trước khi xoay.',
   },
   {
     stage: 'Cross',
     title: 'Cạnh ở tầng trên',
     algorithm: 'F2',
-    tip: 'Căn màu bên hông của cạnh trắng với tâm trước rồi xoay nửa vòng.',
+    tip: 'Căn màu bên hông của cạnh xanh lá với tâm trước rồi xoay nửa vòng.',
   },
   {
     stage: 'Cross',
@@ -39,7 +39,7 @@ export const drills: Drill[] = [
     stage: 'Cross',
     title: 'Ba cạnh',
     algorithm: "L F2 R'",
-    tip: 'Theo dõi ba cạnh trắng ở bên trái, phía trước và bên phải. Giữ nguyên cạnh đáy phía sau.',
+    tip: 'Theo dõi ba cạnh xanh lá ở bên trái, phía trước và bên phải. Giữ nguyên cạnh đáy phía sau.',
   },
   {
     stage: 'Cross',
@@ -75,7 +75,7 @@ export function randomDrill(stage: Stage, rng = Math.random, previous?: string):
       setup,
       title: 'Cả khối',
       algorithm: inverse(setup),
-      tip: 'Đây là chuỗi đảo ngược các nước trộn. Khi tự giải, hãy bắt đầu từ dấu cộng trắng rồi tiếp tục với F2L, OLL và PLL.',
+      tip: 'Đây là chuỗi đảo ngược các nước trộn. Khi tự giải, hãy bắt đầu từ dấu cộng xanh lá rồi tiếp tục với F2L, OLL và PLL.',
     }
   }
   const base = pick(drills.filter((d) => d.stage === stage && d.title !== previous))
@@ -111,7 +111,7 @@ export function randomDrill(stage: Stage, rng = Math.random, previous?: string):
     algorithm: solution.join(' '),
     tip:
       stage === 'Cross'
-        ? 'Căn từng cạnh trắng với tâm bên trước khi đưa xuống đáy.'
+        ? 'Căn từng cạnh xanh lá với tâm bên trước khi đưa xuống đáy.'
         : caseTip(stage, initial),
   }
 }
@@ -139,10 +139,10 @@ function caseTip(stage: CaseStage, state: string) {
       return ids.map((i) => solved[i]).join('')
     }
     return (
-      'Tìm góc trắng – xanh dương – đỏ ở ' +
-      location('BRU') +
-      ' và cạnh xanh dương – đỏ ở ' +
-      location('BR') +
+      'Tìm góc xanh lá – trắng – đỏ ở ' +
+      location('FRU') +
+      ' và cạnh trắng – đỏ ở ' +
+      location('RU') +
       '. Ghép cặp vào khe trước bên phải, giữ nguyên ba khe còn lại.'
     )
   }
@@ -154,7 +154,7 @@ function caseTip(stage: CaseStage, state: string) {
       count([1, 3, 5, 7]) +
       ' cạnh và ' +
       count([0, 2, 6, 8]) +
-      ' góc đã ngửa vàng. Dùng các ô vàng ở mặt bên để xác định hướng cầm.'
+      ' góc đã ngửa xanh dương. Dùng các ô xanh dương ở mặt bên để xác định hướng cầm.'
     )
   }
   const sides = [9, 18, 36, 45]

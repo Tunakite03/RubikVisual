@@ -874,7 +874,7 @@ function App() {
               <p>
                 Mỗi cặp vòng khác trục giao nhau ở hai ô thuộc hai mặt đối diện. Điểm gần tâm nhóm vòng còn
                 lại hơn thuộc mặt R, U hoặc F. Điểm xa hơn thuộc L, D hoặc B. Với hai nhóm X và Z, cụm trên là
-                mặt U (mặc định vàng), cụm dưới là mặt D (mặc định trắng).
+                mặt U (mặc định xanh dương), cụm dưới là mặt D (mặc định xanh lá).
               </p>
               <p>
                 Một lượt xoay 90° dịch 12 điểm trên vòng đi ba vị trí. Khi xoay mặt ngoài, tám ô bao quanh tâm

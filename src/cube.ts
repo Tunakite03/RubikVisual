@@ -93,8 +93,8 @@ export function apply(state: string, algorithm: string) {
   }
   return state
 }
-// Rotate the entire solved cube to the teaching orientation, preserving handedness.
-export const defaultState = apply(solved, 'x2')
+// Rotate the entire solved cube so white sits on F (front), blue on U, and red on R, preserving handedness.
+export const defaultState = apply(solved, "x'")
 
 // Match the default camera: the F cluster sits left of R, with U above D.
 const centers = [
